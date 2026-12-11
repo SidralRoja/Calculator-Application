@@ -33,5 +33,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/calculator-application:v1
-            ghcr.io/${{ github.repository_owner }}/calculator-application:latest
+            ghcr.io/sidralroja/calculator-application:v1
+            ghcr.io/sidralroja/calculator-application:latest
