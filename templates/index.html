@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FastAPI Calculator</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 50px;
+        }
+
+        .calculator {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #0078d4;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #005ea6;
+        }
+
+        .clear-button {
+            background-color: #d83b01;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .history {
+            margin-top: 25px;
+        }
+
+        .history-item {
+            padding: 6px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="calculator">
+
+    <h1>Calculator</h1>
+
+    <input
+        type="number"
+        id="number1"
+        placeholder="Enter first number"
+        step="any"
+    >
+
+    <input
+        type="number"
+        id="number2"
+        placeholder="Enter second number"
+        step="any"
+    >
+
+    <select id="operation">
+
+        <option value="add">Addition (+)</option>
+
+        <option value="subtract">
+            Subtraction (-)
+        </option>
+
+        <option value="multiply">
+            Multiplication (×)
+        </option>
+
+        <option value="divide">
+            Division (÷)
+        </option>
+
+    </select>
+
+    <button onclick="calculate()">
+        Calculate
+    </button>
+
+    <div
+        id="result"
+        class="result">
+    </div>
+
+    <div
+        id="error"
+        class="error">
+    </div>
+
+
+    <div class="history">
+
+        <h3>Calculation History</h3>
+
+        <div id="history"></div>
+
+        <button
+            class="clear-button"
+            onclick="clearHistory()">
+
+            Clear History
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function calculate() {
+
+    const number1 =
+        parseFloat(
+            document.getElementById("number1").value
+        );
+
+    const number2 =
+        parseFloat(
+            document.getElementById("number2").value
+        );
+
+    const operation =
+        document.getElementById("operation").value;
+
+
+    document.getElementById("error").innerText = "";
+
+
+    if (isNaN(number1) || isNaN(number2)) {
+
+        document.getElementById("error").innerText =
+            "Please enter both numbers.";
+
+        return;
+    }
+
+
+    const response = await fetch("/calculate", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            number1: number1,
+            number2: number2,
+            operation: operation
+        })
+
+    });
+
+
+    const data = await response.json();
+
+
+    if (!response.ok) {
+
+        document.getElementById("error").innerText =
+            data.detail;
+
+        return;
+
+    }
+
+
+    document.getElementById("result").innerText =
+        `${data.expression} = ${data.result}`;
+
+
+    loadHistory();
+
+}
+
+
+
+async function loadHistory() {
+
+    const response =
+        await fetch("/history");
+
+    const data =
+        await response.json();
+
+
+    const historyElement =
+        document.getElementById("history");
+
+
+    historyElement.innerHTML = "";
+
+
+    data.history
+        .slice()
+        .reverse()
+        .forEach(item => {
+
+            const div =
+                document.createElement("div");
+
+            div.className =
+                "history-item";
+
+            div.innerText =
+                `${item.expression} = ${item.result}`;
+
+            historyElement.appendChild(div);
+
+        });
+
+}
+
+
+
+async function clearHistory() {
+
+    await fetch("/history", {
+        method: "DELETE"
+    });
+
+    document.getElementById("history").innerHTML = "";
+
+}
+
+
+loadHistory();
+
+</script>
+
+
+</body>
+
+</html>
