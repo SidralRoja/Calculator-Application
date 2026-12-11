@@ -33,5 +33,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/sidralroja/calculator-application:v1
+            ghcr.io/sidralroja/calculator-application:v2
             ghcr.io/sidralroja/calculator-application:latest

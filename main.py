@@ -3,13 +3,11 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-
 app = FastAPI(
     title="Calculator Application",
-    description="A simple calculator application built using FastAPI",
-    version="1.0.0"
+    description="FastAPI Calculator Application - Version 2",
+    version="2.0.0"
 )
-
 templates = Jinja2Templates(directory="templates")
 
 
